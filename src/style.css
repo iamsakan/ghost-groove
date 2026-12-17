@@ -1,0 +1,619 @@
+@font-face {
+  font-family: 'Unbounded';
+  src: url('@fontsource-variable/unbounded/files/unbounded-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF;
+}
+@font-face {
+  font-family: 'Unbounded';
+  src: url('@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+:root {
+  --background: #170d1e;
+  --surface: #2a1934;
+  --surface-line: #4a3357;
+  --cream: #fff1d6;
+  --muted: #c3b0c4;
+  --mint: #74f0d8;
+  --ghost: #ff6a3d;
+  /* Colour of the chosen orb. Set by the game. */
+  --orb: #fff1d6;
+
+  /* Position of the arena. Set by src/render/view.ts. */
+  --arena-y: 45vh;
+  --arena-unit: 1px;
+  /* Half of the arena including its rim. */
+  --arena-half: calc(200 * var(--arena-unit));
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --display: 'Unbounded', system-ui, sans-serif;
+  --text: 'Instrument Sans', system-ui, sans-serif;
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--background);
+}
+
+body {
+  color: var(--cream);
+  font: 500 17px/1.4 var(--text);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+#game {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Invisible. The game reads the size of the notch from its padding. */
+#safe-area {
+  position: absolute;
+  visibility: hidden;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+h2 {
+  font: 600 22px/1.25 var(--display);
+  text-wrap: balance;
+}
+
+svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.18s var(--spring);
+}
+
+button:active {
+  transform: scale(0.93);
+}
+
+:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 4px;
+}
+
+/* The rings repeat the grooves of the record. */
+.main-button {
+  min-width: 190px;
+  height: 64px;
+  padding: 0 34px;
+  border-radius: 32px;
+  background: var(--orb);
+  color: var(--background);
+  font: 700 20px/1 var(--display);
+  box-shadow:
+    0 0 0 4px var(--background),
+    0 0 0 6px color-mix(in srgb, var(--orb) 60%, var(--background)),
+    0 0 0 10px var(--background),
+    0 0 0 11.5px color-mix(in srgb, var(--orb) 28%, var(--background));
+}
+
+.main-button:focus-visible {
+  outline-offset: 14px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--cream);
+}
+
+.icon-button svg,
+.text-button svg {
+  width: 26px;
+  height: 26px;
+}
+
+.text-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  font-weight: 600;
+}
+
+.button-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+/* ---------- Score during play ---------- */
+
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: calc(var(--safe-top) + 76px);
+  padding: var(--safe-top) 12px 0 20px;
+  /* Drags that start up here still steer. Only the pause button takes touches. */
+  pointer-events: none;
+}
+
+.hud-score {
+  font: 700 42px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-ghosts {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ghost);
+  font: 600 20px/1 var(--display);
+}
+
+.hud-ghosts svg {
+  width: 34px;
+  height: 24px;
+  stroke-width: 4;
+}
+
+.hud-ghosts circle {
+  fill: var(--background);
+}
+
+.hud-ghosts .tail {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.4;
+}
+
+.hud .icon-button {
+  justify-self: end;
+  pointer-events: auto;
+}
+
+.bump {
+  animation: bump 0.22s ease-out;
+}
+
+@keyframes bump {
+  30% {
+    transform: scale(1.22);
+  }
+}
+
+/* ---------- Screens ---------- */
+
+/* Touches pass through to the canvas, except on buttons. */
+.screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  text-align: center;
+}
+
+.screen :is(button, a) {
+  pointer-events: auto;
+}
+
+.screen-dimmed {
+  background: rgb(23 13 30 / 0.72);
+}
+
+.screen-top,
+.screen-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 24px;
+  animation: appear 0.3s ease-out both;
+}
+
+.screen-top {
+  top: var(--safe-top);
+  height: calc(var(--arena-y) - var(--arena-half) - var(--safe-top));
+  gap: 8px;
+}
+
+.screen-bottom {
+  top: calc(var(--arena-y) + var(--arena-half));
+  bottom: var(--safe-bottom);
+  gap: 24px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.logo {
+  line-height: 0;
+}
+
+.logo svg {
+  /* As tall as the space above the arena allows. */
+  height: min(132px, calc(var(--arena-y) - var(--arena-half) - var(--safe-top) - 18px));
+  max-width: 100%;
+  stroke: none;
+}
+
+.logo-dot {
+  fill: var(--mint);
+}
+
+.menu-best {
+  min-width: 110px;
+  color: var(--muted);
+}
+
+.menu-best strong {
+  color: var(--cream);
+  font: 600 17px/1 var(--display);
+}
+
+/* ---------- Result: the label of the finished record ---------- */
+
+.record-label {
+  position: absolute;
+  left: 50%;
+  top: var(--arena-y);
+  display: grid;
+  align-content: center;
+  width: calc(124 * var(--arena-unit));
+  height: calc(124 * var(--arena-unit));
+  margin: calc(-62 * var(--arena-unit)) 0 0 calc(-62 * var(--arena-unit));
+  border-radius: 50%;
+  background: var(--orb);
+  color: var(--background);
+  box-shadow: inset 0 0 0 calc(4 * var(--arena-unit)) var(--orb),
+    inset 0 0 0 calc(5 * var(--arena-unit)) rgb(23 13 30 / 0.35);
+  animation: pop 0.45s var(--spring) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.record-score {
+  font: 800 calc(44 * var(--arena-unit)) / 1 var(--display);
+  letter-spacing: -0.03em;
+}
+
+.record-best {
+  margin-top: calc(5 * var(--arena-unit));
+  font-size: max(13px, calc(13 * var(--arena-unit)));
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.new-best .record-label {
+  animation:
+    pop 0.45s var(--spring) both,
+    celebrate 0.9s 0.45s ease-in-out 3;
+}
+
+@keyframes celebrate {
+  50% {
+    transform: scale(1.09);
+  }
+}
+
+/* Scales with the screen, so a long headline and a new orb fit above the record on small phones. */
+#result-ghosts {
+  font-size: clamp(18px, min(6.4vw, 3.5vh), 26px);
+}
+
+.unlock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+/* ---------- Dialogs ---------- */
+
+dialog {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100% - var(--safe-top) - 24px);
+  margin: 0 auto;
+  padding: 14px 24px calc(var(--safe-bottom) + 24px);
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--surface);
+  color: var(--cream);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+dialog[open] {
+  animation: slide-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+dialog::backdrop {
+  background: rgb(14 7 19 / 0.66);
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 600px) {
+  dialog {
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+    border-radius: 28px;
+  }
+}
+
+dialog h2 {
+  outline: none;
+}
+
+dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -10px;
+  margin-bottom: 6px;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  border-top: 1px solid var(--surface-line);
+  cursor: pointer;
+}
+
+.language-label {
+  margin-right: auto;
+}
+
+input[role='switch'] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 32px;
+  border: 2px solid var(--muted);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+input[role='switch']::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.2s var(--spring);
+}
+
+input[role='switch']:checked {
+  border-color: var(--mint);
+  background: var(--mint);
+}
+
+input[role='switch']:checked::after {
+  background: var(--background);
+  transform: translateX(24px);
+}
+
+.choice {
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choice span {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  color: var(--muted);
+}
+
+.choice input:checked + span {
+  background: var(--mint);
+  color: var(--background);
+  font-weight: 700;
+}
+
+.choice input:focus-visible + span {
+  outline: 3px solid var(--cream);
+}
+
+.orb-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 6px 0 18px;
+  list-style: none;
+}
+
+.orb {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 108px;
+  padding: 16px 6px 10px;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.orb::before {
+  content: '';
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.orb[data-orb='prism']::before {
+  background: conic-gradient(#adeaff, #c9b8ff, #ffb3e6, #c9b8ff, #adeaff);
+}
+
+.orb[aria-checked='true'] {
+  border-color: var(--cream);
+}
+
+.orb:disabled {
+  cursor: default;
+  transform: none;
+}
+
+.orb:disabled::before {
+  opacity: 0.28;
+}
+
+.stats > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--surface-line);
+}
+
+.stats dd {
+  font: 600 16px/1 var(--display);
+}
+
+/* ---------- Phones held sideways ---------- */
+
+.rotate {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) {
+  .rotate {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    background: var(--background);
+  }
+
+  .rotate svg {
+    width: 120px;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Set by the game from the player's choice or the system setting. */
+.reduced-motion *,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+}

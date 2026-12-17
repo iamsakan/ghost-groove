@@ -1,0 +1,30 @@
+{
+  "name": "ghost-groove",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GHOST GROOVE: dodge the ghosts of your own past. A one-thumb mobile game.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "balance": "node scripts/balance.ts",
+    "icons": "node scripts/icons.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/unbounded": "^5.3.1"
+  }
+}

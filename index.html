@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GHOST GROOVE</title>
+    <meta name="description" content="Dodge the ghosts of your own past. A one-thumb game for short breaks." />
+    <meta name="theme-color" content="#170d1e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="GHOST GROOVE" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- iPhone splash screens are added here during the build, see vite.config.ts. -->
+  </head>
+  <body>
+    <canvas id="game" role="img" data-label="canvasLabel"></canvas>
+    <div id="safe-area" aria-hidden="true"></div>
+
+    <div id="hud" class="hud" hidden>
+      <p id="hud-ghosts-group" class="hud-ghosts" data-label="ghostsLabel" role="group">
+        <svg viewBox="0 0 34 24" aria-hidden="true">
+          <path class="tail" d="M18 4.5 1 12l17 7.5z" /><circle cx="22" cy="12" r="7.5" />
+        </svg>
+        <span id="hud-ghosts">0</span>
+      </p>
+      <p class="hud-score" id="hud-score">0</p>
+      <button id="pause-button" class="icon-button" data-label="pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" /></svg>
+      </button>
+    </div>
+
+    <main>
+      <section id="menu" class="screen" hidden>
+        <div class="screen-top">
+          <h1 class="logo">
+            <!-- Every letter is one thick line, split into three parallel grooves by the mask. -->
+            <svg viewBox="0 0 612 216" role="img" aria-label="GHOST GROOVE">
+              <defs>
+                <clipPath id="line"><rect width="612" height="100" /></clipPath>
+                <g id="letters">
+                  <path
+                    clip-path="url(#line)"
+                    transform="translate(63 0)"
+                    d="M76.5 23.5 A37.5 37.5 0 1 0 87.5 50 H56
+                       M121.5 -9 V109 M184 -9 V109 M121.5 50 H184
+                       M289.5 50 A37.5 37.5 0 1 0 214.5 50 A37.5 37.5 0 1 0 289.5 50
+                       M367 12.5 H336 A18.75 18.75 0 0 0 336 50 H349 A18.75 18.75 0 0 1 349 87.5 H316
+                       M392 12.5 H478 M435 12.5 V109"
+                  />
+                  <path
+                    clip-path="url(#line)"
+                    transform="translate(0 116)"
+                    d="M76.5 23.5 A37.5 37.5 0 1 0 87.5 50 H56
+                       M121.5 109 V12.5 H157 A20 20 0 0 1 157 52.5 H121.5 M157 52.5 A22 22 0 0 1 179 74.5 V109
+                       M284.5 50 A37.5 37.5 0 1 0 209.5 50 A37.5 37.5 0 1 0 284.5 50
+                       M392.5 50 A37.5 37.5 0 1 0 317.5 50 A37.5 37.5 0 1 0 392.5 50
+                       M416 -14 L458 84 L500 -14
+                       M588 23.5 A37.5 37.5 0 1 0 588 76.5 M524 50 H583"
+                  />
+                </g>
+                <mask id="grooves" maskUnits="userSpaceOnUse" x="0" y="0" width="612" height="216">
+                  <g fill="none">
+                    <use href="#letters" stroke="#fff" stroke-width="25" />
+                    <use href="#letters" stroke="#000" stroke-width="15" />
+                    <use href="#letters" stroke="#fff" stroke-width="5" />
+                  </g>
+                </mask>
+              </defs>
+              <rect width="612" height="216" fill="currentColor" mask="url(#grooves)" />
+              <!-- The two letters O of GROOVE are the eyes of a ghost. -->
+              <circle class="logo-dot" cx="247" cy="166" r="11" />
+              <circle class="logo-dot" cx="355" cy="166" r="11" />
+            </svg>
+          </h1>
+        </div>
+        <div class="screen-bottom">
+          <button id="play-button" class="main-button" data-text="play"></button>
+          <div class="button-row">
+            <button id="menu-orbs-button" class="icon-button" data-label="orbs">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="7.5" r="3.5" /><circle cx="7" cy="16" r="3.5" /><circle cx="17" cy="16" r="3.5" />
+              </svg>
+            </button>
+            <p class="menu-best"><span data-text="best"></span> <strong id="menu-best">0</strong></p>
+            <button id="menu-settings-button" class="icon-button" data-label="settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 8h7M17 8h3M4 16h3M13 16h7" /><circle cx="14" cy="8" r="2.8" /><circle cx="10" cy="16" r="2.8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause" class="screen screen-dimmed" hidden>
+        <div class="screen-top"><h2 data-text="paused"></h2></div>
+        <div class="screen-bottom">
+          <button id="resume-button" class="main-button" data-text="resume"></button>
+          <div class="button-row">
+            <button id="pause-menu-button" class="icon-button" data-label="menu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.5 12 5l7.5 6.5M7 10v9h10v-9" /></svg>
+            </button>
+            <button id="pause-settings-button" class="icon-button" data-label="settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 8h7M17 8h3M4 16h3M13 16h7" /><circle cx="14" cy="8" r="2.8" /><circle cx="10" cy="16" r="2.8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="result" class="screen" hidden>
+        <div class="screen-top">
+          <h2 id="result-ghosts"></h2>
+          <button id="result-unlock" class="unlock" hidden>
+            <span id="result-unlock-swatch" class="swatch"></span><span data-text="newOrb"></span>
+          </button>
+        </div>
+        <div class="record-label">
+          <p class="visually-hidden" data-text="score"></p>
+          <p id="result-score" class="record-score">0</p>
+          <p id="result-best" class="record-best"></p>
+        </div>
+        <div class="screen-bottom">
+          <button id="retry-button" class="main-button" data-text="retry"></button>
+          <div class="button-row">
+            <button id="result-menu-button" class="icon-button" data-label="menu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.5 12 5l7.5 6.5M7 10v9h10v-9" /></svg>
+            </button>
+            <button id="share-button" class="text-button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 4l4 3.5M6 11v8h12v-8" /></svg>
+              <span id="share-text" data-text="share" aria-live="polite"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <header>
+        <h2 id="settings-title" tabindex="-1" autofocus data-text="settings"></h2>
+        <button class="icon-button" data-close data-label="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+        </button>
+      </header>
+      <label class="setting"><span data-text="sound"></span><input id="setting-sound" type="checkbox" role="switch" /></label>
+      <label class="setting" id="haptics-row"><span data-text="haptics"></span><input id="setting-haptics" type="checkbox" role="switch" /></label>
+      <label class="setting"><span data-text="reducedMotion"></span><input id="setting-motion" type="checkbox" role="switch" /></label>
+      <div class="setting" role="radiogroup" aria-labelledby="language-label">
+        <span id="language-label" class="language-label" data-text="language"></span>
+        <label class="choice"><input type="radio" name="language" value="en" /><span lang="en">English</span></label>
+        <label class="choice"><input type="radio" name="language" value="sl" /><span lang="sl">Slovenščina</span></label>
+      </div>
+    </dialog>
+
+    <dialog id="orbs-dialog" aria-labelledby="orbs-title">
+      <header>
+        <h2 id="orbs-title" tabindex="-1" autofocus data-text="orbs"></h2>
+        <button class="icon-button" data-close data-label="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+        </button>
+      </header>
+      <ul id="orb-list" class="orb-list" role="radiogroup" aria-labelledby="orbs-title"></ul>
+      <dl class="stats">
+        <div><dt data-text="bestGhosts"></dt><dd id="stat-ghosts"></dd></div>
+        <div><dt data-text="totalDots"></dt><dd id="stat-dots"></dd></div>
+        <div><dt data-text="gamesPlayed"></dt><dd id="stat-games"></dd></div>
+      </dl>
+    </dialog>
+
+    <div id="rotate" class="rotate" data-label="rotate" role="img">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="21" y="12" width="22" height="40" rx="4" />
+        <path d="M8 40a26 26 0 0 1 4-22M12 18l-6 1M12 18l2 6" />
+      </svg>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
