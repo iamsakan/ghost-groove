@@ -8,6 +8,23 @@ them forever. Touch a ghost and the run is over.
 
 The reasoning behind the design is in [GAME_DESIGN.md](GAME_DESIGN.md).
 
+## Playing with friends
+
+**Challenge link.** After a run, Share sends a link with the seed of that run and the score. A friend who opens it
+sees "Anel: 23 dots. Can you beat it?" and plays the same run start, as often as they like, until they end the
+challenge with the × on the invitation. The first time someone shares, the game asks for a name. It is optional and
+can be changed in the settings. Example: `/?c=21i3v9.23&n=Anel` (seed in base 36, then the score).
+
+**Record as a picture.** The button next to Share sends the finished record as a 1080×1920 picture, the size of an
+Instagram or WhatsApp story. Where a browser cannot share files, as on most computers, the picture is downloaded.
+
+**Daily record.** The button below Play starts the run of the day: the same seed for everyone on the same calendar
+day, with a best score of its own that starts again at midnight. Once played, the button shows today's best.
+There is no streak. Sharing a daily run sends a challenge with the seed of that day.
+
+**Two new orb colours:** gold for beating a friend's challenge, violet for the daily record on 7 days (any 7, not in
+a row). The orbs menu shows both numbers below the others.
+
 ## Run it
 
 You need Node.js 22.18 or newer.
@@ -66,8 +83,8 @@ people play too.
 | --- | --- |
 | `src/config.ts` | All tuning values |
 | `src/app.ts` | Connects everything: menu, playing, paused, result |
-| `src/game/` | Rules and simulation. Start with `world.ts` |
-| `src/render/` | Drawing on the canvas |
+| `src/game/` | Rules and simulation. Start with `world.ts`. Challenge links are in `challenge.ts`, the daily record in `daily.ts` |
+| `src/render/` | Drawing on the canvas. The shared picture is drawn in `story.ts` |
 | `src/ui/` | HTML screens and dialogs |
 | `src/audio/` | Synthesised sound, vibration |
 | `src/storage/` | Saving on the device |
@@ -89,12 +106,21 @@ choice to the settings dialog in `index.html`.
 
 ## Privacy
 
-No accounts, ads, tracking or cookies. Scores and settings stay in the browser's local storage.
+No accounts, ads, tracking or cookies. Scores and settings stay in the browser's local storage. The name for
+challenges also stays on the device. It only leaves inside a link that the player shares themselves.
 
-## Ideas for version 1.1
+Saved data uses the key `ghost-groove.save.v1`. New versions only add fields, each with a default, so older saves
+load unchanged. `tests/save.test.ts` keeps a real version 1.0 save to prove it.
 
-- **Daily record:** the same dots for everyone for one day. The seeded random generator already makes this possible.
-- **Share the record as a picture**, since every run draws a different one.
-- **Race your best run:** show the recording of your best loop as a harmless outline.
-- **Quiet mode:** a slower arena without score, only for making music with your ghosts.
-- **More languages**, starting with Croatian and German.
+## Ideas for version 1.2
+
+- **Pass the phone** (top candidate): 2 to 4 names, everyone plays the same seed in turn on one phone, then a
+  simple scoreboard. Made for a lecture or a lunch table, and it works offline.
+- **Record shelf:** keep the records of the best and the latest runs in a gallery, and share any of them as a
+  picture. Store only the waveform and the dot marks (about 150 bytes per loop), under a key of its own.
+- **Pace marker:** a tick on the rim or a change of the score colour shows whether you are ahead of your best run.
+  This replaces "race your best as an outline": in the arena, an outline already means "a ghost in its harmless
+  first second", and a second kind of harmless outline would make deaths harder to read.
+- **Quiet mode:** slower, no score and no death, at most about 8 ghosts with the oldest fading out. Its own speed
+  values only, so normal play stays exactly as it is.
+- **More languages**, starting with Croatian and German. Ask a native speaker to check them.

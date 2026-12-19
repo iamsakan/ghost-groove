@@ -107,7 +107,8 @@ ghost removes its part. A soft low beat marks the start of every loop.
 
 ## 8. Progression
 
-Six orb colours, unlocked by simple milestones. No streaks, no timers, no currency, no notifications.
+Eight orb colours, unlocked by simple milestones. No streaks, no timers, no currency, no notifications. Six came
+with version 1.0; gold and violet were added in 1.1 (see section 10).
 
 ## 9. Decisions made along the way
 
@@ -123,3 +124,52 @@ Six orb colours, unlocked by simple milestones. No streaks, no timers, no curren
 - **The simulation is separate from drawing and sound.** It reports events ("dot collected") and other modules
   react. That is what makes it testable and lets the simulated players run without a browser.
 - **The haptics switch is hidden where vibration is not supported.** This includes Safari on iPhone.
+
+## 10. Version 1.1: playing with friends
+
+Players asked for nothing to change, so 1.1 only adds. Every value in `src/config.ts` is the same as in 1.0.
+
+**Fair seeds.** A seed used to give the same first dots, but not the same run: each dot took as many random numbers
+as it needed to find a free place, so one dot that needed an extra try moved every dot after it. Now every dot
+number has its own random stream derived from the seed, and the eraser has another. The rules and odds are the
+same, and `npm run balance` gives the same results within noise. In simulated runs, two equally skilled players
+see the same first 40 dots in about 98% of cases, and dots 41 to 80 match 83% of the time, compared with 60% before.
+Dots still differ where they are placed on a player's own ghost paths. That is fair: the ghosts are the level.
+
+**Challenge link.** The Share button sends a link with the seed and the score. It needs no server and works
+offline, because the service worker serves the page for any address. The invitation sits on top of the record
+in the menu, where the demo plays, because a small phone has no room above or below the arena. During a
+challenge run the score to beat stays below your score, and the result says "You win!", "It's a draw!" or
+"Not yet." above "Again". "Again" keeps the same seed, so a challenge can be tried as often as wanted. The score
+in a link can be edited by anyone. Among friends that is acceptable, and preventing it would need a server.
+
+**The name** is asked once, the first time a challenge is shared, and is optional. Closing the question without
+answering does not share, and it will be asked again next time. It is cleaned the same way when typed and when
+read from a link: no invisible characters, at most 16 characters.
+
+**The record as a picture.** Every run presses a different record, so it is the thing worth showing. The picture is
+a story (1080×1920) with the logo, the headline of the result, the record with its label, the date and the
+address of the game. Everything sits inside the middle area, because story apps cover about 250 pixels at the top
+and bottom with their own buttons. It uses the same drawing code as the game: the disc and grooves from
+`background.ts` and `record.ts`, and the logo read from the `<path>` data in `index.html`, drawn as three strokes
+the way the SVG mask does it. Drawing on a canvas also keeps the security policy as it is, because no `blob:` or
+`data:` image is ever shown. The picture is drawn when the result appears, not when the button is pressed: Safari
+on iPhone only opens the share sheet if it is asked right after the tap.
+
+**Daily record.** One seed per calendar day, made from the date, so everyone gets the same start without a server.
+It has its own best score, which starts again each day, and a quiet mark in the menu once it was played. On
+purpose there is no streak and no countdown (see section 8): missing a day costs nothing. The day is the
+player's local date, so it changes at their own midnight; friends in one country share it. A daily run is never
+also a challenge, so the two share one line below the record on the result screen. The button sits between Play and
+the row of icons. To make room on short phones (up to 740 pixels high), the menu closes up a little there; on
+taller phones the spacing is unchanged.
+
+**Two new orb colours** point at the new ways to play. *Gold* is for beating a friend's challenge. Each challenge
+counts once, so replaying a beaten link earns nothing more. *Violet* is for playing the daily record on 7 days,
+which do not need to follow each other, so it is a count and not a streak. The menu of orbs also shows both numbers.
+Before choosing, every candidate was measured against the rule in section 6: an orb must differ from ghosts and
+dots in brightness, not only in hue. The colours of 1.0 keep a brightness contrast of about 1.3 or more against
+both. Gold `#ffad33` has 1.53 against ghosts and 1.35 against dots, and violet `#7f63ff` has 1.44 and 2.96. A third
+colour for a long-term number of dots was planned, but every hue that was still free was either as bright as the
+ghosts (magenta, pink) or a copy of an existing orb (a stronger sky blue), so it was left out.
+

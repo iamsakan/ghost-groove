@@ -232,6 +232,16 @@ button:active {
   pointer-events: auto;
 }
 
+.hud-target {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--safe-top) + 62px);
+  color: var(--muted);
+  font: 600 13px/1 var(--text);
+  text-align: center;
+}
+
 .bump {
   animation: bump 0.22s ease-out;
 }
@@ -307,6 +317,38 @@ button:active {
   fill: var(--mint);
 }
 
+.daily-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: 20px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.daily-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.daily-best {
+  color: var(--mint);
+  font-weight: 700;
+}
+
+/* The daily record needs one more row below the arena. Small phones get it by closing up a little. */
+@media (max-height: 740px) {
+  #menu .screen-bottom {
+    gap: 16px;
+  }
+
+  .daily-button {
+    height: 36px;
+  }
+}
+
 .menu-best {
   min-width: 110px;
   color: var(--muted);
@@ -315,6 +357,27 @@ button:active {
 .menu-best strong {
   color: var(--cream);
   font: 600 17px/1 var(--display);
+}
+
+/* A challenge from a friend, on top of the record where the demo plays. */
+.challenge-card {
+  position: absolute;
+  left: 50%;
+  top: var(--arena-y);
+  translate: -50% -50%;
+  width: min(calc(290 * var(--arena-unit)), calc(100% - 48px));
+  padding: 22px 50px 22px 22px;
+  border-radius: 24px;
+  background: rgb(42 25 52 / 0.94);
+  font: 600 19px/1.3 var(--display);
+  text-wrap: balance;
+  animation: appear 0.3s ease-out both;
+}
+
+.challenge-card .icon-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
 }
 
 /* ---------- Result: the label of the finished record ---------- */
@@ -370,6 +433,17 @@ button:active {
 /* Scales with the screen, so a long headline and a new orb fit above the record on small phones. */
 #result-ghosts {
   font-size: clamp(18px, min(6.4vw, 3.5vh), 26px);
+}
+
+.result-note {
+  margin-bottom: -8px;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.result-note[data-good] {
+  color: var(--mint);
 }
 
 .unlock {
@@ -455,6 +529,41 @@ dialog header {
 
 .language-label {
   margin-right: auto;
+}
+
+/* Text fields need to be selectable, or Safari on iPhone does not let anyone type in them. */
+.text-input {
+  flex: 0 1 190px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--surface-line);
+  border-radius: 22px;
+  background: var(--background);
+  color: var(--cream);
+  font: 500 17px/1 var(--text);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.text-input:focus {
+  border-color: var(--mint);
+  outline: none;
+}
+
+.name-form {
+  display: grid;
+  gap: 16px;
+  padding: 4px 0 12px;
+}
+
+.name-form label {
+  color: var(--muted);
+}
+
+.name-form .main-button {
+  justify-self: center;
+  margin-top: 14px;
 }
 
 input[role='switch'] {
