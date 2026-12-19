@@ -38,6 +38,8 @@ export class OrbsDialog {
     byId('stat-ghosts').textContent = String(stats.bestGhosts);
     byId('stat-dots').textContent = String(stats.totalDots);
     byId('stat-games').textContent = String(stats.gamesPlayed);
+    byId('stat-challenges').textContent = String(stats.challengesWon);
+    byId('stat-daily-days').textContent = String(stats.dailyDays);
     this.dialog.showModal();
   }
 

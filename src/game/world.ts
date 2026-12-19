@@ -1,7 +1,7 @@
 import { ARENA_RADIUS, HARMLESS_STEPS, LOOP_STEPS, STEPS_PER_SECOND, TUNING } from '../config.ts';
 import { ghostPosition, ghostRadius, type Ghost } from './ghost.ts';
 import { circlesTouch, clamp, clampToCircle, distance, type Point } from './math.ts';
-import { createRandom, type Random } from './random.ts';
+import { createRandom, deriveSeed, type Random } from './random.ts';
 import { Recording } from './recording.ts';
 import { findDotPosition } from './spawner.ts';
 
@@ -40,6 +40,8 @@ export function noteForHeight(y: number): number {
 
 const STEP_SECONDS = 1 / STEPS_PER_SECOND;
 const ORB_LIMIT = ARENA_RADIUS - TUNING.orb.radius;
+/** Dots use streams 1, 2, 3 and so on, one per dot. The eraser has a stream of its own. */
+const ERASER_STREAM = 0;
 
 /**
  * The rules of the game and nothing else: no drawing, no sound, no browser APIs.
@@ -62,8 +64,11 @@ export class World {
   score = 0;
   ghostsSurvived = 0;
   killer: Ghost | null = null;
+  /** Two runs with the same seed get the same dots and erasers, as far as their play allows. */
+  readonly seed: number;
 
-  private readonly random: Random;
+  private readonly eraserRandom: Random;
+  private dotsPlaced = 0;
   private target: Point = { x: 0, y: 0 };
   private events: GameEvent[] = [];
   private nextId = 1;
@@ -72,9 +77,11 @@ export class World {
   private nearMissed = new Set<number>();
 
   constructor(seed: number) {
-    this.random = createRandom(seed);
+    this.seed = seed >>> 0;
+    this.eraserRandom = createRandom(deriveSeed(this.seed, ERASER_STREAM));
     const firstDot = { x: 0, y: -TUNING.dots.firstDotDistance };
     this.dots.push({ id: this.nextId++, ...firstDot });
+    this.dotsPlaced = 1;
     this.refillDots();
   }
 
@@ -152,9 +159,16 @@ export class World {
     this.refillDots();
   }
 
+  /**
+   * Every dot draws from its own random stream. With one shared stream, a dot that needed a few
+   * more tries would shift every later dot, and two players on the same seed would soon see
+   * completely different dots. This way the tenth dot always tries the same places first.
+   */
   private refillDots(): void {
     while (this.dots.length < TUNING.dots.countOnScreen) {
-      const position = findDotPosition(this.random, this.orb, this.dots, this.ghosts);
+      this.dotsPlaced += 1;
+      const random = createRandom(deriveSeed(this.seed, this.dotsPlaced));
+      const position = findDotPosition(random, this.orb, this.dots, this.ghosts);
       this.dots.push({ id: this.nextId++, ...position });
     }
   }
@@ -230,10 +244,10 @@ export class World {
     const { minGhosts, cooldownLoops, chancePerLoop, lifeSeconds } = TUNING.eraser;
     this.loopsSinceEraser += 1;
     if (this.eraser || this.ghosts.length < minGhosts) return;
-    if (this.loopsSinceEraser <= cooldownLoops || this.random() >= chancePerLoop) return;
+    if (this.loopsSinceEraser <= cooldownLoops || this.eraserRandom() >= chancePerLoop) return;
 
     this.loopsSinceEraser = 0;
-    const position = findDotPosition(this.random, this.orb, this.dots, this.ghosts);
+    const position = findDotPosition(this.eraserRandom, this.orb, this.dots, this.ghosts);
     this.eraser = { ...position, stepsLeft: lifeSeconds * STEPS_PER_SECOND };
     this.events.push({ type: 'eraserAppeared' });
   }

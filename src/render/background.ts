@@ -42,46 +42,53 @@ export class Background {
     this.layer.height = size;
     const context = this.layer.getContext('2d')!;
     context.setTransform(unit, 0, 0, unit, size / 2, size / 2);
+    drawEmptyRecord(context, history);
+  }
+}
 
+/**
+ * The vinyl disc with faint grooves for the loops so far, centred on (0, 0) in world units.
+ * Also used for the picture of a finished run.
+ */
+export function drawEmptyRecord(context: CanvasRenderingContext2D, history: readonly Recording[]): void {
+  context.beginPath();
+  context.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
+  context.fillStyle = COLOURS.disc;
+  context.fill();
+  context.fillStyle = createSheen(context);
+  context.fill();
+
+  context.strokeStyle = COLOURS.groove;
+  context.lineWidth = 0.6;
+  context.globalAlpha = 0.05;
+  for (let radius = LINE_SPACING; radius < ARENA_RADIUS; radius += LINE_SPACING) {
     context.beginPath();
-    context.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
-    context.fillStyle = COLOURS.disc;
-    context.fill();
-    context.fillStyle = this.createSheen(context);
-    context.fill();
-
-    context.strokeStyle = COLOURS.groove;
-    context.lineWidth = 0.6;
-    context.globalAlpha = 0.05;
-    for (let radius = LINE_SPACING; radius < ARENA_RADIUS; radius += LINE_SPACING) {
-      context.beginPath();
-      context.arc(0, 0, radius, 0, Math.PI * 2);
-      context.stroke();
-    }
-
-    drawGrooves(
-      context,
-      history.map((recording) => ({ recording, colour: COLOURS.groove, opacity: 0.1, width: 1.1 })),
-    );
-
-    context.strokeStyle = COLOURS.discEdge;
-    context.lineWidth = 2;
-    context.beginPath();
-    context.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
+    context.arc(0, 0, radius, 0, Math.PI * 2);
     context.stroke();
   }
 
-  /** The two soft cones of light that make a dark disc look like vinyl. */
-  private createSheen(context: CanvasRenderingContext2D): CanvasGradient {
-    const sheen = context.createConicGradient(-0.6, 0, 0);
-    const dark = 'rgba(255, 214, 190, 0)';
-    const light = 'rgba(255, 214, 190, 0.085)';
-    for (const start of [0, 0.5]) {
-      sheen.addColorStop(start, dark);
-      sheen.addColorStop(start + 0.12, light);
-      sheen.addColorStop(start + 0.24, dark);
-    }
-    sheen.addColorStop(1, dark);
-    return sheen;
+  drawGrooves(
+    context,
+    history.map((recording) => ({ recording, colour: COLOURS.groove, opacity: 0.1, width: 1.1 })),
+  );
+
+  context.strokeStyle = COLOURS.discEdge;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
+  context.stroke();
+}
+
+/** The two soft cones of light that make a dark disc look like vinyl. */
+function createSheen(context: CanvasRenderingContext2D): CanvasGradient {
+  const sheen = context.createConicGradient(-0.6, 0, 0);
+  const dark = 'rgba(255, 214, 190, 0)';
+  const light = 'rgba(255, 214, 190, 0.085)';
+  for (const start of [0, 0.5]) {
+    sheen.addColorStop(start, dark);
+    sheen.addColorStop(start + 0.12, light);
+    sheen.addColorStop(start + 0.24, dark);
   }
+  sheen.addColorStop(1, dark);
+  return sheen;
 }

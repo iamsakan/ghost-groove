@@ -26,6 +26,7 @@
         <span id="hud-ghosts">0</span>
       </p>
       <p class="hud-score" id="hud-score">0</p>
+      <p id="hud-target" class="hud-target" hidden></p>
       <button id="pause-button" class="icon-button" data-label="pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" /></svg>
       </button>
@@ -75,8 +76,22 @@
             </svg>
           </h1>
         </div>
+        <!-- Opened from a challenge link: the invitation sits on the record, where the demo plays. -->
+        <div id="menu-challenge" class="challenge-card" hidden>
+          <p id="menu-challenge-text"></p>
+          <button id="end-challenge-button" class="icon-button" data-label="endChallenge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+          </button>
+        </div>
         <div class="screen-bottom">
           <button id="play-button" class="main-button" data-text="play"></button>
+          <button id="daily-button" class="daily-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
+            </svg>
+            <span data-text="daily"></span>
+            <span id="daily-best" class="daily-best" hidden></span>
+          </button>
           <div class="button-row">
             <button id="menu-orbs-button" class="icon-button" data-label="orbs">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -123,6 +138,8 @@
           <p id="result-best" class="record-best"></p>
         </div>
         <div class="screen-bottom">
+          <!-- Below the record, where small phones still have room. -->
+          <p id="result-note" class="result-note" hidden></p>
           <button id="retry-button" class="main-button" data-text="retry"></button>
           <div class="button-row">
             <button id="result-menu-button" class="icon-button" data-label="menu">
@@ -131,6 +148,10 @@
             <button id="share-button" class="text-button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 4l4 3.5M6 11v8h12v-8" /></svg>
               <span id="share-text" data-text="share" aria-live="polite"></span>
+            </button>
+            <button id="picture-button" class="icon-button" data-label="sharePicture">
+              <!-- A story-sized picture with the record on it. -->
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" /><circle cx="12" cy="12" r="3.5" /></svg>
             </button>
           </div>
         </div>
@@ -147,6 +168,10 @@
       <label class="setting"><span data-text="sound"></span><input id="setting-sound" type="checkbox" role="switch" /></label>
       <label class="setting" id="haptics-row"><span data-text="haptics"></span><input id="setting-haptics" type="checkbox" role="switch" /></label>
       <label class="setting"><span data-text="reducedMotion"></span><input id="setting-motion" type="checkbox" role="switch" /></label>
+      <label class="setting">
+        <span data-text="playerName"></span>
+        <input id="setting-name" class="text-input" type="text" maxlength="16" autocomplete="nickname" enterkeyhint="done" />
+      </label>
       <div class="setting" role="radiogroup" aria-labelledby="language-label">
         <span id="language-label" class="language-label" data-text="language"></span>
         <label class="choice"><input type="radio" name="language" value="en" /><span lang="en">English</span></label>
@@ -166,7 +191,23 @@
         <div><dt data-text="bestGhosts"></dt><dd id="stat-ghosts"></dd></div>
         <div><dt data-text="totalDots"></dt><dd id="stat-dots"></dd></div>
         <div><dt data-text="gamesPlayed"></dt><dd id="stat-games"></dd></div>
+        <div><dt data-text="challengesWon"></dt><dd id="stat-challenges"></dd></div>
+        <div><dt data-text="dailyDays"></dt><dd id="stat-daily-days"></dd></div>
       </dl>
+    </dialog>
+
+    <dialog id="name-dialog" aria-labelledby="name-title">
+      <header>
+        <h2 id="name-title" data-text="nameTitle"></h2>
+        <button class="icon-button" data-close data-label="close" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+        </button>
+      </header>
+      <form id="name-form" method="dialog" class="name-form">
+        <label for="name-input" data-text="nameHint"></label>
+        <input id="name-input" class="text-input" type="text" maxlength="16" autocomplete="nickname" enterkeyhint="send" autofocus />
+        <button class="main-button" type="submit" data-text="share"></button>
+      </form>
     </dialog>
 
     <div id="rotate" class="rotate" data-label="rotate" role="img">
